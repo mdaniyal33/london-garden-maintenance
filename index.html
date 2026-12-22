@@ -47,7 +47,8 @@ function openEbookCheckout(){
   var fbc = getFbc();
   var customData = {
     download_token: downloadToken,
-    client_user_agent: navigator.userAgent
+    client_user_agent: navigator.userAgent,
+    ad_consent: (function(){try{return localStorage.getItem('nx_ebook_consent_v1')==='granted'?'granted':'denied';}catch(e){return 'denied';}})()
   };
   if (fbp) {
     customData.fbp = fbp;
