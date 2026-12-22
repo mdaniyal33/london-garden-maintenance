@@ -21,13 +21,12 @@ n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];
 s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
+try{if(localStorage.getItem('nx_ebook_consent_v1')!=='granted'){fbq('consent','revoke');}}catch(e){fbq('consent','revoke');}
 fbq('init', '1881103129926582');
 fbq('track', 'PageView');
 </script>
-<noscript><img height="1" width="1" style="display:none"
-src="https://www.facebook.com/tr?id=1881103129926582&ev=PageView&noscript=1"
-/></noscript>
 <!-- End Meta Pixel Code -->
+<script src="/assets/consent.js?v=1" defer></script>
 </head>
 <body>
 
@@ -57,7 +56,7 @@ src="https://www.facebook.com/tr?id=1881103129926582&ev=PageView&noscript=1"
   <p style="font-size:16px;line-height:1.7;opacity:0.85;margin:0 0 12px;">When you buy the eBook, your payment is handled by a third-party payment processor. That processor collects and stores your payment details directly, under its own privacy policy. We receive confirmation of your purchase and basic order details (such as your name, email and amount paid) so we can deliver the eBook and provide support.</p>
 
   <h2 style="font-weight:700;font-size:22px;margin:40px 0 14px;">3. Cookies, analytics and Meta Pixel</h2>
-  <p style="font-size:16px;line-height:1.7;opacity:0.85;margin:0 0 12px;">This site may use cookies and similar technologies, along with analytics tools and the Meta Pixel, to understand how visitors use the site and to measure the performance of our advertising. The Meta Pixel may collect information about your visit and share it with Meta, and may be used to show you relevant ads on Meta's platforms and to build audiences for future advertising. You can control cookies through your browser settings, and you can manage how Meta uses your data through your Meta ad preferences.</p>
+  <p style="font-size:16px;line-height:1.7;opacity:0.85;margin:0 0 12px;">This site may use cookies and similar technologies, along with analytics tools and the Meta Pixel, to understand how visitors use the site and to measure the performance of our advertising. The Meta Pixel may collect information about your visit and share it with Meta, and may be used to show you relevant ads on Meta's platforms and to build audiences for future advertising. The Meta Pixel only runs after you click "Accept" in our cookie banner; if you decline, no Pixel data is sent. You can <a href="javascript:void(0)" onclick="window.nxCookieSettings&&window.nxCookieSettings()" style="color:#2C9C96;">change your cookie choice</a> at any time. You can also control cookies through your browser settings, and you can manage how Meta uses your data through your Meta ad preferences.</p>
 
   <h2 style="font-weight:700;font-size:22px;margin:40px 0 14px;">4. How we use your information</h2>
   <ul style="font-size:16px;line-height:1.75;opacity:0.85;padding-left:22px;margin:0 0 12px;">

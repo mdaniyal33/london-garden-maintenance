@@ -83,6 +83,7 @@ n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];
 s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
+try{if(localStorage.getItem('nx_ebook_consent_v1')!=='granted'){fbq('consent','revoke');}}catch(e){fbq('consent','revoke');}
 fbq('init', '1881103129926582');
 fbq('track', 'PageView');
 fbq('track', 'ViewContent', {
@@ -93,10 +94,8 @@ fbq('track', 'ViewContent', {
   currency: 'USD'
 });
 </script>
-<noscript><img height="1" width="1" style="display:none"
-src="https://www.facebook.com/tr?id=1881103129926582&ev=PageView&noscript=1"
-/></noscript>
 <!-- End Meta Pixel Code -->
+<script src="/assets/consent.js?v=1" defer></script>
 </head>
 <body>
 
