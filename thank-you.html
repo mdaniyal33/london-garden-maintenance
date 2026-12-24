@@ -3,6 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>
+// Runs before the Meta Pixel: move a private token from the address bar (emailed links use #token=...)
+// into this tab's storage and clean the URL, so the token is never sent to analytics.
+(function(){try{
+  var q=new URLSearchParams(location.search), h=new URLSearchParams(location.hash.slice(1));
+  var t=h.get('token')||q.get('token');
+  if(t){sessionStorage.setItem('ebook_download_token',t);sessionStorage.setItem('nx_from_link','1');
+    q.delete('token');var qs=q.toString();history.replaceState(null,'',location.pathname+(qs?'?'+qs:''));}
+}catch(e){}})();
+</script>
 <title>Thank You — 30 AI Systems You Can Build Without Coding</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&display=swap');
@@ -37,12 +48,14 @@ fbq('track', 'PageView');
       <div style="color:#2C9C96;font-size:30px;font-weight:700;">&#10003;</div>
     </div>
 
-    <h1 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:30px;color:#071A33;margin:0 0 16px;">Your eBook is Ready</h1>
+    <h1 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:30px;color:#071A33;margin:0 0 16px;"><span id="ty-title">Your order is ready</span></h1>
 
     <p style="font-size:16px;line-height:1.6;color:#071A33;opacity:0.75;margin:0 0 8px;">Thank you for your purchase. Your copy of</p>
-    <p style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:17px;color:#071A33;margin:0 0 32px;">30 AI Systems You Can Build Without Coding</p>
+    <p id="ty-product" style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:17px;color:#071A33;margin:0 0 32px;">30 AI Systems You Can Build Without Coding (2027 Edition)</p>
 
     <a id="download-btn" href="javascript:void(0)" style="display:block;background:#F26B4F;color:#071A33;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:17px;padding:20px 0;border-radius:10px;text-decoration:none;margin-bottom:28px;opacity:0.6;pointer-events:none;">Preparing your download...</a>
+    <a id="kit-btn" href="javascript:void(0)" style="display:none;background:#071A33;color:#F7F3E8;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:17px;padding:20px 0;border-radius:10px;text-decoration:none;margin-bottom:28px;opacity:0.6;pointer-events:none;">Download the Starter Kit (ZIP)</a>
+    <div id="old-ed" style="display:none;font-size:13.5px;margin:-12px 0 24px;"><a id="old-ed-link" href="#" style="color:#2C9C96;">Prefer the original 2026 Edition? Download it here.</a></div>
 
     <div style="font-size:14px;line-height:1.6;color:#071A33;opacity:0.6;margin-bottom:24px;">Save the file somewhere safe, like a cloud drive or your documents folder, so you can find it again.</div>
 
@@ -55,52 +68,41 @@ fbq('track', 'PageView');
 
 <script>
 (function(){
-  var btn = document.getElementById('download-btn');
+  // PREVIEW v4: reads the order from the delivery worker, shows the right downloads,
+  // and sends one browser Purchase with the amount actually paid (same event ID as the server).
+  var API = 'https://nexora-ebook-delivery.mdaniyal-skd.workers.dev';
+  var btn = document.getElementById('download-btn'), kitBtn = document.getElementById('kit-btn');
+  var fromLink = sessionStorage.getItem('nx_from_link') === '1';
   var token = sessionStorage.getItem('ebook_download_token');
-  var endpoint = 'https://nexora-ebook-delivery.mdaniyal-skd.workers.dev/download';
-  if (!token) {
-    btn.textContent = 'Your payment was successful. Your download is still being prepared. Please refresh this page in a few seconds or contact support@nexorastudios.me.';
-    return;
+  var WAIT = 'Your payment was successful. Your download is still being prepared. Please refresh this page in a few seconds or contact support@nexorastudios.me.';
+  if (!token) { btn.textContent = WAIT; return; }
+  var dl = function(file){ return API + '/download?token=' + encodeURIComponent(token) + (file ? '&file=' + file : ''); };
+  var attempts = 0, stopped = false;
+  function ready(o){
+    var isKit = o.product === 'kit';
+    document.getElementById('ty-product').textContent = isKit ? 'AI Systems Starter Kit (eBook + 6 resources)' : '30 AI Systems You Can Build Without Coding (2027 Edition)';
+    try {
+      var flag = 'nx_purchase_tracked_' + token;
+      if (!localStorage.getItem(flag) && window.fbq && typeof o.value === 'number' && !fromLink && o.event_id) {
+        fbq('track', 'Purchase', { content_name: isKit ? 'AI Systems Starter Kit' : '30 AI Systems You Can Build Without Coding',
+          content_type: 'product', content_ids: [o.content_id], value: o.value, currency: o.currency || 'USD' }, { eventID: o.event_id });
+        localStorage.setItem(flag, '1');
+      }
+    } catch (e) {}
+    btn.textContent = 'Download the eBook (PDF)'; btn.href = dl(''); btn.style.opacity = '1'; btn.style.pointerEvents = 'auto';
+    if (isKit) { kitBtn.href = dl('kit'); kitBtn.style.display = 'block'; kitBtn.style.opacity = '1'; kitBtn.style.pointerEvents = 'auto'; }
+    document.getElementById('old-ed-link').href = dl('ebook-2026'); document.getElementById('old-ed').style.display = 'block';
   }
-  var url = endpoint + '?token=' + encodeURIComponent(token);
-  var attempts = 0;
-  var maxAttempts = 15;
   function poll(){
     attempts++;
-    fetch(url, { method: 'HEAD' }).then(function(res){
-      if (res.ok) {
-        // Payment confirmed by the delivery worker: count the purchase once per order.
-        try {
-          var flag = 'nx_purchase_tracked_' + token;
-          if (!localStorage.getItem(flag) && window.fbq) {
-            fbq('track', 'Purchase', {
-              content_name: '30 AI Systems You Can Build Without Coding',
-              content_type: 'product',
-              content_ids: ['pri_01m43bbcp7f44z5cwvgypyprtq'],
-              value: 9.99,
-              currency: 'USD'
-            }, { eventID: 'purchase_' + token });
-            localStorage.setItem(flag, '1');
-          }
-        } catch (e) {}
-        btn.textContent = 'Download the eBook';
-        btn.href = url;
-        btn.style.opacity = '1';
-        btn.style.pointerEvents = 'auto';
-        return;
-      }
-      if (attempts < maxAttempts) {
-        setTimeout(poll, 2000);
-      } else {
-        btn.textContent = 'Your payment was successful. Your download is still being prepared. Please refresh this page in a few seconds or contact support@nexorastudios.me.';
-      }
-    }).catch(function(){
-      if (attempts < maxAttempts) {
-        setTimeout(poll, 2000);
-      } else {
-        btn.textContent = 'Your payment was successful. Your download is still being prepared. Please refresh this page in a few seconds or contact support@nexorastudios.me.';
-      }
-    });
+    fetch(API + '/order-status?token=' + encodeURIComponent(token)).then(function(res){
+      if (res.status === 410) { stopped = true; btn.textContent = 'This order was refunded, so downloads are closed. Questions? support@nexorastudios.me'; return null; }
+      return res.ok ? res.json() : null;
+    }).then(function(o){
+      if (stopped) return;
+      if (o && o.ready) return ready(o);
+      if (attempts < 15) setTimeout(poll, 2000); else btn.textContent = WAIT;
+    }).catch(function(){ if (stopped) return; if (attempts < 15) setTimeout(poll, 2000); else btn.textContent = WAIT; });
   }
   poll();
 })();
